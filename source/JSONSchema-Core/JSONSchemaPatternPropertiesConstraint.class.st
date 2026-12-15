@@ -37,7 +37,9 @@ JSONSchemaPatternPropertiesConstraint >> validate: aDictionary [
 	whose regex matches the name (unanchored search). A name is 'covered' if it is
 	in properties or matched at least one pattern; names covered by neither are
 	validated against additionalProperties when that is an actual schema (the default
-	is Boolean true = accept all). patternProperties may be nil - a schema can declare
+	is Boolean true = accept all). additionalProperties is passed through the resolve
+	visitor like the pattern schemas, so a $ref inside it (e.g. a oneOf of references)
+	can reach the document's schema repository. patternProperties may be nil - a schema can declare
 	only properties/additionalProperties with no patternProperties at all."
 	| resolvedPatterns |
 	resolvedPatterns := patternProperties
@@ -54,7 +56,7 @@ JSONSchemaPatternPropertiesConstraint >> validate: aDictionary [
 		(matchedPattern or: [ properties notNil and: [ properties includesKey: key ] ])
 			ifFalse: [
 				(additionalProperties isKindOf: JSONSchema)
-					ifTrue: [ additionalProperties validate: value ] ] ]
+					ifTrue: [ (self resolveVisitor visit: additionalProperties) validate: value ] ] ]
 ]
 
 { #category : 'validation' }
