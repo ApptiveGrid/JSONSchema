@@ -20,6 +20,18 @@ JSONSchemaTests >> testAdditionalPropertiesFalseEnforcedWithoutPatternProperties
 ]
 
 { #category : 'tests' }
+JSONSchemaTests >> testAdditionalPropertiesSchemaResolvesReferences [
+	"A schema under additionalProperties is built while reading, outside the resolve pass,
+	so its constraints had no schema repository and a $ref inside it failed with
+	#resolveReference:continueOn: sent to nil. The OpenAPI 3.0 meta-schema does this for
+	response headers, links, content and callbacks."
+	| schema |
+	schema := JSONSchema fromString: '{"definitions":{"Item":{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}}},"type":"object","additionalProperties":{"oneOf":[{"$ref":"#/definitions/Item"},{"type":"string"}]}}'.
+	self shouldnt: [ schema validate: { 'a' -> { 'name' -> 'x' } asDictionary. 'b' -> 's' } asDictionary ] raise: Error.
+	self should: [ schema validate: { 'a' -> 42 } asDictionary ] raise: JSONSchemaError
+]
+
+{ #category : 'tests' }
 JSONSchemaTests >> testAllOfCompositionMergesRequiredAcrossBranches [
 	| definition schema |
 	definition := JSONSchemaDefinition new
