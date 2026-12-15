@@ -18,11 +18,6 @@ JSONSchemaReferenceResolveVisitor >> initialize [
 ]
 
 { #category : 'accessing' }
-JSONSchemaReferenceResolveVisitor >> resolver: anObject [
-	resolver := anObject
-]
-
-{ #category : 'accessing' }
 JSONSchemaReferenceResolveVisitor >> schemaRepository: anObject [ 
 	schemaRepository := anObject
 ]
